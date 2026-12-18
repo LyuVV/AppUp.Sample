@@ -1,0 +1,60 @@
+# AppUp.Sample
+
+An interactive sample application demonstrating the [AppUp](https://github.com/LyuVV/AppUp) library
+([NuGet package](https://www.nuget.org/packages/AppUp)): it checks for updates on startup and can
+download, install and restart itself.
+
+## Behavior
+
+- On startup the application prints its architecture and checks the version source, printing whether
+  an update is available.
+- Then it runs an interactive command loop:
+  - `u` — checks for updates again; if a newer release exists it asks for confirmation, downloads
+    the package, extracts it and schedules an in-place install. The application then exits and is
+    restarted with the new version by a small detached helper.
+  - `v` — prints the current version.
+  - `q` — quits.
+
+Settings are read from `appsettings.json` (the `Updater:` section). The default configuration checks
+`LyuVV/TestAppReleases` for releases tagged `sample-<version>` with an asset named
+`sample-<version>-win-<rid>.zip`. The `<rid>` is auto-detected from the process architecture
+(`win-x64`, `win-x86`, `win-arm64` or `win-arm`) and can be overridden with `Updater:Rid`.
+
+## Run
+
+Run the executable directly (not via `dotnet AppUp.Sample.dll`, otherwise the process name used
+by the update helper does not match):
+
+```
+dotnet publish -c Release -o publish
+.\publish\AppUp.Sample.exe
+```
+
+`TestAppReleases` is public, so no token is needed. For private repositories set the
+`APPUP_GITHUB_TOKEN` environment variable (the library never reads the global `GITHUB_TOKEN`).
+
+## Publishing updates
+
+The repository contains a GitHub Actions workflow (`.github/workflows/publish-release.yml`) that:
+
+1. Builds the application for `win-x64` and `win-x86` (`dotnet publish -r <rid>`).
+2. Writes the published version into each `appsettings.json`. The RID is detected at run time from
+   the process architecture.
+3. Packages the outputs as `sample-<version>-win-x64.zip` and `sample-<version>-win-x86.zip`.
+4. Creates identical releases `sample-<version>` in both `LyuVV/TestAppReleases` (public, with the
+   `RELEASE_REPO_TOKEN` fine-grained secret) and in this repository; if the release already exists the
+   archives are re-uploaded. The app config points at `LyuVV/TestAppReleases`.
+
+The workflow runs automatically whenever a tag matching `sample-*` is pushed:
+
+```
+git tag sample-1.0.3
+git push origin sample-1.0.3
+```
+
+It can also be triggered manually from the Actions tab (input `version: 1.0.3`).
+
+## Requirements
+
+- .NET 10 SDK.
+- The [AppUp](https://www.nuget.org/packages/AppUp) NuGet package (restored automatically).

@@ -1,0 +1,82 @@
+name: Publish sample release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to publish, e.g. 1.0.1'
+        required: true
+  push:
+    tags:
+      - 'sample-*'
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: windows-latest
+    steps:
+      - name: Resolve version
+        id: version
+        shell: pwsh
+        run: |
+          if ('${{ github.event_name }}' -eq 'push') {
+            $v = '${{ github.ref_name }}'
+            if ($v -like 'sample-*') { $v = $v.Substring('sample-'.Length) }
+          }
+          else {
+            $v = '${{ inputs.version }}'
+          }
+          $v = $v.TrimStart('v').Trim()
+          "version=$v" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Publish and package per RID
+        id: package
+        shell: pwsh
+        run: |
+          $version = '${{ steps.version.outputs.version }}'
+          $archives = @()
+          foreach ($rid in @('win-x64', 'win-x86')) {
+            dotnet publish AppUp.Sample.csproj -c Release -r $rid -o "publish-$rid"
+            if ($LASTEXITCODE -ne 0) { throw "dotnet publish failed for $rid" }
+            $settings = Get-Content -Path "publish-$rid/appsettings.json" -Raw
+            $settings = $settings -replace '"CurrentVersion"\s*:\s*"[^"]*"', "`"CurrentVersion`": `"$version`""
+            Set-Content -Path "publish-$rid/appsettings.json" -Value $settings -NoNewline -Encoding UTF8
+            $zip = "sample-$version-$rid.zip"
+            Compress-Archive -Path "publish-$rid/*" -DestinationPath $zip -Force
+            $archives += $zip
+          }
+          "archives=$($archives -join ' ')" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+
+      - name: Create or update GitHub releases
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_REPO_TOKEN }}
+        run: |
+          $version = '${{ steps.version.outputs.version }}'
+          $tag = "sample-$version"
+          $artifacts = @('${{ steps.package.outputs.archives }}'.Split(' '))
+
+          gh release create $tag @artifacts `
+            --repo LyuVV/TestAppReleases `
+            --title "Sample $version" `
+            --notes "Automated test release"
+          if ($LASTEXITCODE -ne 0) {
+            gh release upload $tag @artifacts --repo LyuVV/TestAppReleases --clobber
+          }
+
+          $env:GH_TOKEN = '${{ github.token }}'
+          gh release create $tag @artifacts `
+            --repo LyuVV/AppUp.Sample `
+            --title "Sample $version" `
+            --notes "Automated test release"
+          if ($LASTEXITCODE -ne 0) {
+            gh release upload $tag @artifacts --repo LyuVV/AppUp.Sample --clobber
+          }
