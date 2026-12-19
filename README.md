@@ -20,6 +20,18 @@ Settings are read from `appsettings.json` (the `Updater:` section). The default 
 `sample-<version>-win-<rid>.zip`. The `<rid>` is auto-detected from the process architecture
 (`win-x64`, `win-x86`, `win-arm64` or `win-arm`) and can be overridden with `Updater:Rid`.
 
+## Documentation
+
+Detailed guides for configuring repositories, release feeds and CI/CD are maintained in the AppUp
+repository:
+
+- [Documentation index](https://github.com/LyuVV/AppUp/blob/main/docs/README.md)
+- [Releases in a shared release repository](https://github.com/LyuVV/AppUp/blob/main/docs/shared-release-repository.md) — the setup used by this sample
+- [Releases in the application repository](https://github.com/LyuVV/AppUp/blob/main/docs/own-repository.md)
+- [Configuration reference](https://github.com/LyuVV/AppUp/blob/main/docs/configuration.md)
+- [HTTP manifest source](https://github.com/LyuVV/AppUp/blob/main/docs/manifest-source.md)
+- [Troubleshooting](https://github.com/LyuVV/AppUp/blob/main/docs/troubleshooting.md)
+
 ## Run
 
 Run the executable directly (not via `dotnet AppUp.Sample.dll`, otherwise the process name used
