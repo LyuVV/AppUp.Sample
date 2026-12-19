@@ -4,6 +4,14 @@ An interactive sample application demonstrating the [AppUp](https://github.com/L
 ([NuGet package](https://www.nuget.org/packages/AppUp)): it checks for updates on startup and can
 download, install and restart itself.
 
+## Project layout
+
+- `src/AppUp.Sample` — the sample application referencing the `AppUp` NuGet package. This is the
+  project published by the release workflow.
+- `src/AppUp.Sample.LocalDll` — the same application linked to a local `AppUp.dll` via an assembly
+  reference instead of NuGet. It is intended for testing local changes to the
+  [AppUp](https://github.com/LyuVV/AppUp) library without publishing a new NuGet package.
+
 ## Behavior
 
 - On startup the application prints its architecture and checks the version source, printing whether
@@ -35,15 +43,31 @@ repository:
 ## Run
 
 Run the executable directly (not via `dotnet AppUp.Sample.dll`, otherwise the process name used
-by the update helper does not match):
+by the update helper does not match). From the repository root:
 
 ```
-dotnet publish -c Release -o publish
+dotnet publish src/AppUp.Sample/AppUp.Sample.csproj -c Release -o publish
 .\publish\AppUp.Sample.exe
 ```
 
 `TestAppReleases` is public, so no token is needed. For private repositories set the
 `APPUP_GITHUB_TOKEN` environment variable (the library never reads the global `GITHUB_TOKEN`).
+
+### Testing a local AppUp.dll
+
+Build the `AppUp` library from the sibling repository in Release configuration, then run the local
+DLL test application:
+
+```
+dotnet build ..\AppUp\src\AppUp\AppUp.csproj -c Release
+dotnet run --project src\AppUp.Sample.LocalDll\AppUp.Sample.LocalDll.csproj -c Release
+```
+
+By default the project resolves the assembly at
+`..\..\..\AppUp\src\AppUp\bin\<Configuration>\net8.0\AppUp.dll` relative to the project directory
+(a sibling `AppUp` checkout). To use a different build, pass
+`-p:AppUpDllPath=<path-to-AppUp.dll>` to `dotnet build`/`dotnet run`. The build fails with an
+explicit message when the DLL is missing.
 
 ## Publishing updates
 
@@ -69,4 +93,5 @@ It can also be triggered manually from the Actions tab (input `version: 1.0.3`).
 ## Requirements
 
 - .NET 10 SDK.
-- The [AppUp](https://www.nuget.org/packages/AppUp) NuGet package (restored automatically).
+- The [AppUp](https://www.nuget.org/packages/AppUp) NuGet package (restored automatically) for
+  `src/AppUp.Sample`; a local build of `AppUp.dll` for `src/AppUp.Sample.LocalDll`.

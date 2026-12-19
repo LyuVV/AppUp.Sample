@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>AppUp.Sample</RootNamespace>
+    <AssemblyName>AppUp.Sample.LocalDll</AssemblyName>
+    <AppUpDllPath Condition="'$(AppUpDllPath)' == ''">$(MSBuildThisFileDirectory)..\..\..\AppUp\src\AppUp\bin\$(Configuration)\net8.0\AppUp.dll</AppUpDllPath>
+  </PropertyGroup>
+
+  <Target Name="ValidateAppUpDll" BeforeTargets="ResolveAssemblyReferences" Condition="!Exists('$(AppUpDllPath)')">
+    <Error Text="AppUp.dll was not found at '$(AppUpDllPath)'. Build the local AppUp repository (dotnet build src/AppUp/AppUp.csproj -c $(Configuration)) or pass -p:AppUpDllPath=&lt;path-to-AppUp.dll&gt;." />
+  </Target>
+
+  <ItemGroup>
+    <Reference Include="AppUp">
+      <HintPath>$(AppUpDllPath)</HintPath>
+      <Private>true</Private>
+    </Reference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="System.CommandLine" Version="2.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="8.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Http" Version="8.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Console" Version="8.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" Version="8.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\AppUp.Sample\Program.cs" Link="Program.cs" />
+    <None Include="..\AppUp.Sample\appsettings.json" Link="appsettings.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

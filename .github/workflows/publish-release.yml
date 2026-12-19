@@ -44,7 +44,7 @@ jobs:
           $version = '${{ steps.version.outputs.version }}'
           $archives = @()
           foreach ($rid in @('win-x64', 'win-x86')) {
-            dotnet publish AppUp.Sample.csproj -c Release -r $rid -o "publish-$rid"
+            dotnet publish src/AppUp.Sample/AppUp.Sample.csproj -c Release -r $rid -o "publish-$rid"
             if ($LASTEXITCODE -ne 0) { throw "dotnet publish failed for $rid" }
             $settings = Get-Content -Path "publish-$rid/appsettings.json" -Raw
             $settings = $settings -replace '"CurrentVersion"\s*:\s*"[^"]*"', "`"CurrentVersion`": `"$version`""
