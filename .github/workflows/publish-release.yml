@@ -64,19 +64,23 @@ jobs:
           $tag = "sample-$version"
           $artifacts = @('${{ steps.package.outputs.archives }}'.Split(' '))
 
-          gh release create $tag @artifacts `
-            --repo LyuVV/TestAppReleases `
-            --title "Sample $version" `
-            --notes "Automated test release"
-          if ($LASTEXITCODE -ne 0) {
-            gh release upload $tag @artifacts --repo LyuVV/TestAppReleases --clobber
+          $ErrorActionPreference = 'Stop'
+
+          function Publish-Release {
+            param([string]$Repository, [string]$Token)
+
+            $env:GH_TOKEN = $Token
+            gh release create $tag @artifacts `
+              --repo $Repository `
+              --title "Sample $version" `
+              --notes "Automated test release"
+            if ($LASTEXITCODE -ne 0) {
+              gh release upload $tag @artifacts --repo $Repository --clobber
+              if ($LASTEXITCODE -ne 0) {
+                throw "Failed to publish release $tag to $Repository (check the token permissions and expiry)."
+              }
+            }
           }
 
-          $env:GH_TOKEN = '${{ github.token }}'
-          gh release create $tag @artifacts `
-            --repo LyuVV/AppUp.Sample `
-            --title "Sample $version" `
-            --notes "Automated test release"
-          if ($LASTEXITCODE -ne 0) {
-            gh release upload $tag @artifacts --repo LyuVV/AppUp.Sample --clobber
-          }
+          Publish-Release -Repository 'LyuVV/TestAppReleases' -Token '${{ secrets.RELEASE_REPO_TOKEN }}'
+          Publish-Release -Repository 'LyuVV/AppUp.Sample' -Token '${{ github.token }}'
