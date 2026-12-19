@@ -8,9 +8,11 @@ download, install and restart itself.
 
 - `src/AppUp.Sample` — the sample application referencing the `AppUp` NuGet package. This is the
   project published by the release workflow.
-- `src/AppUp.Sample.LocalDll` — the same application linked to a local `AppUp.dll` via an assembly
-  reference instead of NuGet. It is intended for testing local changes to the
-  [AppUp](https://github.com/LyuVV/AppUp) library without publishing a new NuGet package.
+- `src/AppUp.Sample.LocalDll` — a standalone copy of the sample application that references a local
+  `AppUp.dll` through an assembly reference instead of NuGet. It has its own `appsettings.json`
+  (tag prefix `sample.LocalDll-`) and is intended for testing local changes to the
+  [AppUp](https://github.com/LyuVV/AppUp) library without publishing a new NuGet package. It is not
+  built by the release workflow.
 
 ## Behavior
 
@@ -68,6 +70,10 @@ By default the project resolves the assembly at
 (a sibling `AppUp` checkout). To use a different build, pass
 `-p:AppUpDllPath=<path-to-AppUp.dll>` to `dotnet build`/`dotnet run`. The build fails with an
 explicit message when the DLL is missing.
+
+The local application has its own `appsettings.json` with `CurrentVersion` `1.1.0` and tag prefix
+`sample.LocalDll-`, so it can be tested against a separate release feed without changing the main
+sample configuration.
 
 ## Publishing updates
 

@@ -31,8 +31,9 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Compile Include="..\AppUp.Sample\Program.cs" Link="Program.cs" />
-    <None Include="..\AppUp.Sample\appsettings.json" Link="appsettings.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="appsettings.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
   </ItemGroup>
 
 </Project>
