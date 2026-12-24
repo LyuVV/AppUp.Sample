@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.IO.Compression;
 using System.Runtime.InteropServices;
 using AppUp;
+using AppUp.GitHub;
 using AppUp.Sample;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -96,6 +97,7 @@ static ServiceProvider BuildServices(FileInfo configFile)
         builder.AddSimpleConsole(o => o.SingleLine = true);
     });
     services.AddAppUp(configuration);
+    services.AddAppUpGitHub(configuration);
     return services.BuildServiceProvider();
 }
 

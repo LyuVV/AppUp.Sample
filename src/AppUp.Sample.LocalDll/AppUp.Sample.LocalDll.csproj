@@ -9,15 +9,24 @@
     <RootNamespace>AppUp.Sample</RootNamespace>
     <AssemblyName>AppUp.Sample.LocalDll</AssemblyName>
     <AppUpDllPath Condition="'$(AppUpDllPath)' == ''">$(MSBuildThisFileDirectory)..\..\..\AppUp\src\AppUp\bin\$(Configuration)\net8.0\AppUp.dll</AppUpDllPath>
+    <AppUpGitHubDllPath Condition="'$(AppUpGitHubDllPath)' == ''">$(MSBuildThisFileDirectory)..\..\..\AppUp\src\AppUp.GitHub\bin\$(Configuration)\net8.0\AppUp.GitHub.dll</AppUpGitHubDllPath>
   </PropertyGroup>
 
   <Target Name="ValidateAppUpDll" BeforeTargets="ResolveAssemblyReferences" Condition="!Exists('$(AppUpDllPath)')">
     <Error Text="AppUp.dll was not found at '$(AppUpDllPath)'. Build the local AppUp repository (dotnet build src/AppUp/AppUp.csproj -c $(Configuration)) or pass -p:AppUpDllPath=&lt;path-to-AppUp.dll&gt;." />
   </Target>
 
+  <Target Name="ValidateAppUpGitHubDll" BeforeTargets="ResolveAssemblyReferences" Condition="!Exists('$(AppUpGitHubDllPath)')">
+    <Error Text="AppUp.GitHub.dll was not found at '$(AppUpGitHubDllPath)'. Build the local AppUp repository (dotnet build src/AppUp.GitHub/AppUp.GitHub.csproj -c $(Configuration)) or pass -p:AppUpGitHubDllPath=&lt;path-to-AppUp.GitHub.dll&gt;." />
+  </Target>
+
   <ItemGroup>
     <Reference Include="AppUp">
       <HintPath>$(AppUpDllPath)</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="AppUp.GitHub">
+      <HintPath>$(AppUpGitHubDllPath)</HintPath>
       <Private>true</Private>
     </Reference>
   </ItemGroup>

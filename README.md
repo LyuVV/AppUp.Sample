@@ -2,18 +2,22 @@
 
 An interactive sample application demonstrating the [AppUp](https://github.com/LyuVV/AppUp) library
 ([NuGet package](https://www.nuget.org/packages/AppUp)): it checks for updates on startup and can
-download, install and restart itself.
+download, install and restart itself. The repository keeps examples for both AppUp 2.x and 3.x.
 
 ## Project layout
 
-- `src/AppUp.Sample` — the sample application referencing the `AppUp` NuGet package. This is the
-  project published by the release workflow.
-- `src/AppUp.Sample.LocalDll` — a standalone copy of the sample application that references a local
-  `AppUp.dll` through an assembly reference instead of NuGet. It has its own `appsettings.json`
-  (tag prefix `sample.LocalDll-`) and is intended for testing local changes to the
-  [AppUp](https://github.com/LyuVV/AppUp) library without publishing a new NuGet package. It is not
-  built by the release workflow.
-- `src/Shared/ChangelogPanel.cs` — the icon-first console changelog panel shared by both sample
+- `src/AppUp.Sample` — the AppUp 2.x sample application referencing the `AppUp` 2.1.0 NuGet package
+  (GitHub source built into the core package). This is the project published by the release workflow.
+- `src/AppUp.Sample.V3` — the AppUp 3.x sample application referencing the `AppUp` 3.0.0 core
+  package and all provider packages (`AppUp.GitHub`, `AppUp.GitLab`, `AppUp.Bitbucket`,
+  `AppUp.GitVerse`, `AppUp.Gitee`) 3.0.0. It registers every provider and includes per-provider
+  `appsettings.<Provider>.json` configurations.
+- `src/AppUp.Sample.LocalDll` — a standalone copy of the sample application that references the
+  local `AppUp.dll` and `AppUp.GitHub.dll` through assembly references instead of NuGet. It has its
+  own `appsettings.json` (tag prefix `sample.LocalDll-`) and is intended for testing local changes
+  to the [AppUp](https://github.com/LyuVV/AppUp) library without publishing a new NuGet package. It
+  is not built by the release workflow.
+- `src/Shared/ChangelogPanel.cs` — the icon-first console changelog panel shared by the sample
   applications.
 
 ## Behavior
@@ -47,37 +51,86 @@ repository:
 - [Releases in a shared release repository](https://github.com/LyuVV/AppUp/blob/main/docs/shared-release-repository.md) — the setup used by this sample
 - [Releases in the application repository](https://github.com/LyuVV/AppUp/blob/main/docs/own-repository.md)
 - [Configuration reference](https://github.com/LyuVV/AppUp/blob/main/docs/configuration.md)
+- [Update providers](https://github.com/LyuVV/AppUp/blob/main/docs/providers.md)
 - [HTTP manifest source](https://github.com/LyuVV/AppUp/blob/main/docs/manifest-source.md)
 - [Troubleshooting](https://github.com/LyuVV/AppUp/blob/main/docs/troubleshooting.md)
 
 ## Run
 
-Run the executable directly (not via `dotnet AppUp.Sample.dll`, otherwise the process name used
-by the update helper does not match). From the repository root:
+Run the executable directly (not via `dotnet AppUp.Sample.dll` or `dotnet AppUp.Sample.V3.dll`,
+otherwise the process name used by the update helper does not match). From the repository root:
+
+### AppUp 2.x sample
 
 ```
 dotnet publish src/AppUp.Sample/AppUp.Sample.csproj -c Release -o publish
 .\publish\AppUp.Sample.exe
 ```
 
+### AppUp 3.x sample
+
+```
+dotnet publish src/AppUp.Sample.V3/AppUp.Sample.V3.csproj -c Release -o publish-v3
+.\publish-v3\AppUp.Sample.V3.exe
+```
+
+The 3.x sample requires the `AppUp` and provider NuGet packages `3.0.0` to be published. Until
+then, use `src/AppUp.Sample.LocalDll` with a local AppUp build.
+
+#### Provider configurations
+
+All providers are registered by the 3.x sample; `Updater:Source:Kind` selects the active one.
+The project ships one configuration file per provider:
+
+| Provider | `Source:Kind` | Configuration file | Token environment variable |
+|---|---|---|---|
+| GitHub | `GitHub` | `appsettings.json` | `APPUP_GITHUB_TOKEN` |
+| GitLab | `GitLab` | `appsettings.GitLab.json` | `APPUP_GITLAB_TOKEN` |
+| Bitbucket Cloud | `Bitbucket` | `appsettings.Bitbucket.json` | `APPUP_BITBUCKET_TOKEN` |
+| GitVerse | `GitVerse` | `appsettings.GitVerse.json` | `APPUP_GITVERSE_TOKEN` (required) |
+| Gitee | `Gitee` | `appsettings.Gitee.json` | `APPUP_GITEE_TOKEN` |
+| HTTP manifest | `Manifest` | `appsettings.Manifest.json` | none |
+
+Run the published application with the configuration for the provider you need, for example:
+
+```
+.\publish-v3\AppUp.Sample.V3.exe --config .\publish-v3\appsettings.GitLab.json
+```
+
+Or from source:
+
+```
+dotnet run --project src\AppUp.Sample.V3\AppUp.Sample.V3.csproj -c Release -- --config src\AppUp.Sample.V3\appsettings.Gitee.json
+```
+
+Replace the placeholder repository values (`group/project`, `my-workspace`, `my-org`, etc.) and
+`ManifestUrl` in the provider configurations with your own. GitHub uses the existing public
+`LyuVV/TestAppReleases` feed by default. Bitbucket supports Bitbucket Cloud only; set
+`Source:Username` in `appsettings.Bitbucket.json` to use Basic authentication instead of Bearer.
+GitVerse requires a token even for public repositories. See
+[Update providers](https://github.com/LyuVV/AppUp/blob/main/docs/providers.md) for all provider
+options and limitations.
+
 `TestAppReleases` is public, so no token is needed. For private repositories set the
 `APPUP_GITHUB_TOKEN` environment variable (the library never reads the global `GITHUB_TOKEN`).
 
 ### Testing a local AppUp.dll
 
-Build the `AppUp` library from the sibling repository in Release configuration, then run the local
-DLL test application:
+Build the `AppUp` core and GitHub provider from the sibling repository in Release configuration,
+then run the local DLL test application:
 
 ```
 dotnet build ..\AppUp\src\AppUp\AppUp.csproj -c Release
+dotnet build ..\AppUp\src\AppUp.GitHub\AppUp.GitHub.csproj -c Release
 dotnet run --project src\AppUp.Sample.LocalDll\AppUp.Sample.LocalDll.csproj -c Release
 ```
 
-By default the project resolves the assembly at
-`..\..\..\AppUp\src\AppUp\bin\<Configuration>\net8.0\AppUp.dll` relative to the project directory
-(a sibling `AppUp` checkout). To use a different build, pass
-`-p:AppUpDllPath=<path-to-AppUp.dll>` to `dotnet build`/`dotnet run`. The build fails with an
-explicit message when the DLL is missing.
+By default the project resolves the assemblies at
+`..\..\..\AppUp\src\AppUp\bin\<Configuration>\net8.0\AppUp.dll` and
+`..\..\..\AppUp\src\AppUp.GitHub\bin\<Configuration>\net8.0\AppUp.GitHub.dll` relative to the
+project directory (a sibling `AppUp` checkout). To use different builds, pass
+`-p:AppUpDllPath=<path-to-AppUp.dll>` and `-p:AppUpGitHubDllPath=<path-to-AppUp.GitHub.dll>` to
+`dotnet build`/`dotnet run`. The build fails with an explicit message when a DLL is missing.
 
 The local application has its own `appsettings.json` with `CurrentVersion` `1.1.0` and tag prefix
 `sample.LocalDll-`, so it can be tested against a separate release feed without changing the main
@@ -85,7 +138,8 @@ sample configuration.
 
 ## Publishing updates
 
-The repository contains a GitHub Actions workflow (`.github/workflows/publish-release.yml`) that:
+The repository contains a GitHub Actions workflow (`.github/workflows/publish-release.yml`) that
+publishes the AppUp 2.x sample (`src/AppUp.Sample`; the 3.x sample is not included yet):
 
 1. Builds the application for `win-x64` and `win-x86` (`dotnet publish -r <rid>`).
 2. Writes the published version into each `appsettings.json`. The RID is detected at run time from
@@ -107,6 +161,8 @@ It can also be triggered manually from the Actions tab (input `version: 1.0.3`).
 ## Requirements
 
 - .NET 10 SDK.
-- The [AppUp](https://www.nuget.org/packages/AppUp) NuGet package `2.1.0` (restored automatically,
-  includes `GetChangelogAsync` and `ChangelogFormatter`) for `src/AppUp.Sample`; a local build of
-  `AppUp.dll` for `src/AppUp.Sample.LocalDll`.
+- For `src/AppUp.Sample`: the [AppUp](https://www.nuget.org/packages/AppUp) NuGet package `2.1.0`
+  (includes `GetChangelogAsync` and `ChangelogFormatter`).
+- For `src/AppUp.Sample.V3`: the `AppUp` core package and all provider packages (`AppUp.GitHub`,
+  `AppUp.GitLab`, `AppUp.Bitbucket`, `AppUp.GitVerse`, `AppUp.Gitee`) `3.0.0`.
+- For `src/AppUp.Sample.LocalDll`: local Release builds of `AppUp.dll` and `AppUp.GitHub.dll`.
