@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.IO.Compression;
 using System.Runtime.InteropServices;
 using AppUp;
+using AppUp.Sample;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -26,6 +27,7 @@ rootCommand.SetAction(async (parseResult, cancellationToken) =>
         return 1;
     }
 
+    ChangelogPanel.ConfigureConsole();
     using ServiceProvider services = BuildServices(configFile);
     UpdaterOptions options = services.GetRequiredService<IOptions<UpdaterOptions>>().Value;
     IUpdater updater = services.GetRequiredService<IUpdater>();
@@ -33,7 +35,7 @@ rootCommand.SetAction(async (parseResult, cancellationToken) =>
     Console.WriteLine("AppUp.Sample");
     Console.WriteLine($"Architecture: OS {RuntimeInformation.OSArchitecture}, process {RuntimeInformation.ProcessArchitecture}");
     Console.WriteLine($"Current version: {options.CurrentVersion}");
-    Console.WriteLine("Commands: u = check and update, v = show version, q = quit.");
+    Console.WriteLine("Commands: ⬆ u = check and update, 📋 c = show changelog, ℹ v = show version, 🚪 q = quit.");
     Console.WriteLine();
 
     UpdateCheckResult startup = await updater.CheckForUpdatesAsync(cancellationToken);
@@ -54,6 +56,10 @@ rootCommand.SetAction(async (parseResult, cancellationToken) =>
                 Console.WriteLine("Bye.");
                 return 0;
 
+            case "c":
+                await ShowChangelogAsync(updater, options, cancellationToken);
+                break;
+
             case "v":
                 Console.WriteLine($"Current version: {options.CurrentVersion}");
                 break;
@@ -68,7 +74,7 @@ rootCommand.SetAction(async (parseResult, cancellationToken) =>
                 break;
 
             default:
-                Console.WriteLine("Unknown command. Use 'u', 'v' or 'q'.");
+                Console.WriteLine("Unknown command. Use 'u', 'c', 'v' or 'q'.");
                 break;
         }
     }
@@ -117,6 +123,12 @@ static void PrintCheck(UpdateCheckResult result, string currentVersion)
     }
 }
 
+static async Task ShowChangelogAsync(IUpdater updater, UpdaterOptions options, CancellationToken cancellationToken)
+{
+    ChangelogResult changelog = await updater.GetChangelogAsync(cancellationToken);
+    Console.WriteLine(ChangelogPanel.Render(changelog, options.CurrentVersion, width: ChangelogPanel.ConsoleWidth()));
+}
+
 static async Task<bool> HandleUpdateAsync(IUpdater updater, UpdaterOptions options, CancellationToken cancellationToken)
 {
     UpdateCheckResult check = await updater.CheckForUpdatesAsync(cancellationToken);
@@ -133,7 +145,12 @@ static async Task<bool> HandleUpdateAsync(IUpdater updater, UpdaterOptions optio
         return false;
     }
 
-    Console.Write($"Update to {check.LatestRelease.TagName}? [y/N] ");
+    ChangelogResult changelog = await updater.GetChangelogAsync(cancellationToken);
+    Console.WriteLine();
+    Console.WriteLine(ChangelogPanel.Render(changelog, options.CurrentVersion, check.LatestRelease.TagName, ChangelogPanel.ConsoleWidth()));
+    Console.WriteLine();
+
+    Console.Write($"⬇ Update to {check.LatestRelease.TagName}? [y/N] ");
     string? answer = Console.ReadLine();
     if (!string.Equals(answer?.Trim(), "y", StringComparison.OrdinalIgnoreCase))
     {

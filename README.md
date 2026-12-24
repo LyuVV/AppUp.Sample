@@ -13,17 +13,25 @@ download, install and restart itself.
   (tag prefix `sample.LocalDll-`) and is intended for testing local changes to the
   [AppUp](https://github.com/LyuVV/AppUp) library without publishing a new NuGet package. It is not
   built by the release workflow.
+- `src/Shared/ChangelogPanel.cs` — the icon-first console changelog panel shared by both sample
+  applications.
 
 ## Behavior
 
 - On startup the application prints its architecture and checks the version source, printing whether
   an update is available.
 - Then it runs an interactive command loop:
-  - `u` — checks for updates again; if a newer release exists it asks for confirmation, downloads
-    the package, extracts it and schedules an in-place install. The application then exits and is
-    restarted with the new version by a small detached helper.
+  - `u` — checks for updates again; if a newer release exists it shows the changelog panel with the
+    notes of every release between the installed and latest version, asks for confirmation,
+    downloads the package, extracts it and schedules an in-place install. The application then exits
+    and is restarted with the new version by a small detached helper.
+  - `c` — shows the changelog panel on demand for all releases newer than the installed version.
   - `v` — prints the current version.
   - `q` — quits.
+
+The changelog panel uses icons for update status, release headings and the update prompt, wraps long
+release notes to the console width and converts Markdown notes to readable plain text with
+`ChangelogFormatter.ToPlainText`.
 
 Settings are read from `appsettings.json` (the `Updater:` section). The default configuration checks
 `LyuVV/TestAppReleases` for releases tagged `sample-<version>` with an asset named
@@ -99,5 +107,6 @@ It can also be triggered manually from the Actions tab (input `version: 1.0.3`).
 ## Requirements
 
 - .NET 10 SDK.
-- The [AppUp](https://www.nuget.org/packages/AppUp) NuGet package (restored automatically) for
-  `src/AppUp.Sample`; a local build of `AppUp.dll` for `src/AppUp.Sample.LocalDll`.
+- The [AppUp](https://www.nuget.org/packages/AppUp) NuGet package `2.1.0` (restored automatically,
+  includes `GetChangelogAsync` and `ChangelogFormatter`) for `src/AppUp.Sample`; a local build of
+  `AppUp.dll` for `src/AppUp.Sample.LocalDll`.
