@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>OwenUpSrv.Server</RootNamespace>
+    <AssemblyName>OwenUpSrv.Server</AssemblyName>
+    <AppUpRoot Condition="'$(AppUpRoot)' == ''">$(MSBuildThisFileDirectory)..\..\..\..\AppUp</AppUpRoot>
+  </PropertyGroup>
+
+  <Target Name="ValidateAppUpOwnHubMiddlewareProject" BeforeTargets="ResolveProjectReferences" Condition="!Exists('$(AppUpRoot)\src\AppUp.OwnHubMiddleware\AppUp.OwnHubMiddleware.csproj')">
+    <Error Text="AppUp.OwnHubMiddleware.csproj was not found under '$(AppUpRoot)'. Clone the AppUp repository next to AppUp.Sample or pass -p:AppUpRoot=&lt;path-to-AppUp-repo&gt;." />
+  </Target>
+
+  <ItemGroup>
+    <ProjectReference Include="$(AppUpRoot)\src\AppUp.OwnHubMiddleware\AppUp.OwnHubMiddleware.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="appsettings.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+</Project>
