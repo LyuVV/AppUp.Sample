@@ -54,7 +54,7 @@ rootCommand.SetAction(async (parseResult, cancellationToken) =>
     IUpdater updater = services.GetRequiredService<IUpdater>();
     IUpdateSource source = services.GetRequiredService<IUpdateSource>();
 
-    Console.WriteLine("OwenUpSrv.Client");
+    Console.WriteLine("OwnUpSrv.Client");
     Console.WriteLine($"Current version: {options.CurrentVersion}");
     Console.WriteLine($"Update source: {options.Source.Kind} {ownHubOptions.BaseUrl}".TrimEnd());
     Console.WriteLine();

@@ -1,10 +1,10 @@
-# OwenUpSrv OwnHub integration sample
+# OwnUpSrv OwnHub integration sample
 
 This folder contains two projects for testing `AppUp.OwnHubMiddleware` and `AppUp.OwnHub` together:
 
-- `OwenUpSrv.Server` — self-hosted ASP.NET Core server (Kestrel) that registers
+- `OwnUpSrv.Server` — self-hosted ASP.NET Core server (Kestrel) that registers
   `AppUp.OwnHubMiddleware` and exposes the release API at `/appup/api`.
-- `OwenUpSrv.Client` — console client that uses `AddAppUp` and `AddAppUpOwnHub` to check for
+- `OwnUpSrv.Client` — console client that uses `AddAppUp` and `AddAppUpOwnHub` to check for
   updates, list releases, show changelogs and download assets with SHA-256 verification.
 
 The projects reference the sibling `AppUp` repository projects (`src/AppUp.OwnHubMiddleware` and
@@ -19,7 +19,7 @@ The projects reference the sibling `AppUp` repository projects (`src/AppUp.OwnHu
 ## Run the server
 
 ```
-dotnet run --project src\OwenUpSrv\OwenUpSrv.Server\OwenUpSrv.Server.csproj -c Release
+dotnet run --project src\OwnUpSrv\OwnUpSrv.Server\OwnUpSrv.Server.csproj -c Release
 ```
 
 The server listens on `http://127.0.0.1:5055` and stores releases in `appup-releases` under the
@@ -27,7 +27,7 @@ content root. On startup, `SampleReleaseSeeder` publishes sample versions `1.0.0
 `myapp-<version>-win-x64.zip` assets through the middleware REST API when storage is empty. Set
 `OwnHubMiddleware:SeedSampleData` to `false` in `appsettings.json` to skip seeding.
 
-Server settings (`OwenUpSrv.Server/appsettings.json`):
+Server settings (`OwnUpSrv.Server/appsettings.json`):
 
 | Key | Default | Description |
 |---|---|---|
@@ -41,7 +41,7 @@ Server settings (`OwenUpSrv.Server/appsettings.json`):
 With the server running, in another terminal:
 
 ```
-dotnet run --project src\OwenUpSrv\OwenUpSrv.Client\OwenUpSrv.Client.csproj -c Release -- --list --changelog --download artifacts\myapp-1.1.0-win-x64.zip
+dotnet run --project src\OwnUpSrv\OwnUpSrv.Client\OwnUpSrv.Client.csproj -c Release -- --list --changelog --download artifacts\myapp-1.1.0-win-x64.zip
 ```
 
 Client options:
