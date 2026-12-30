@@ -17,10 +17,10 @@ download, install and restart itself. The repository keeps examples for both App
   own `appsettings.json` (tag prefix `sample.LocalDll-`) and is intended for testing local changes
   to the [AppUp](https://github.com/LyuVV/AppUp) library without publishing a new NuGet package. It
   is not built by the release workflow.
-- `src/OwenUpSrv` — an OwnHub integration sample with two projects: `OwenUpSrv.Server` (self-hosted
-  ASP.NET Core server using `AppUp.OwnHubMiddleware`) and `OwenUpSrv.Client` (console client using
+- `src/OwnUpSrv` — an OwnHub integration sample with two projects: `OwnUpSrv.Server` (self-hosted
+  ASP.NET Core server using `AppUp.OwnHubMiddleware`) and `OwnUpSrv.Client` (console client using
   `AppUp.OwnHub`). Both reference the sibling `AppUp` repository projects instead of NuGet packages.
-  See `src/OwenUpSrv/README.md` for run commands and options.
+  See `src/OwnUpSrv/README.md` for run commands and options.
 - `src/Shared/ChangelogPanel.cs` — the icon-first console changelog panel shared by the sample
   applications.
 
@@ -120,23 +120,23 @@ options and limitations.
 
 ### OwnHub middleware + client sample
 
-The `src/OwenUpSrv` sample starts a local OwnHub middleware server and checks it with the OwnHub
+The `src/OwnUpSrv` sample starts a local OwnHub middleware server and checks it with the OwnHub
 client. It references the `AppUp.OwnHubMiddleware` and `AppUp.OwnHub` projects from a sibling `AppUp`
 checkout, so no NuGet packages are required (use `-p:AppUpRoot=<path>` if the checkout is elsewhere).
 
 Start the server (seeds `1.0.0` and `1.1.0` sample releases on first run):
 
 ```
-dotnet run --project src\OwenUpSrv\OwenUpSrv.Server\OwenUpSrv.Server.csproj -c Release
+dotnet run --project src\OwnUpSrv\OwnUpSrv.Server\OwnUpSrv.Server.csproj -c Release
 ```
 
 In another terminal, run the client:
 
 ```
-dotnet run --project src\OwenUpSrv\OwenUpSrv.Client\OwenUpSrv.Client.csproj -c Release -- --list --changelog --download artifacts\myapp-1.1.0-win-x64.zip
+dotnet run --project src\OwnUpSrv\OwnUpSrv.Client\OwnUpSrv.Client.csproj -c Release -- --list --changelog --download artifacts\myapp-1.1.0-win-x64.zip
 ```
 
-See [src/OwenUpSrv/README.md](src/OwenUpSrv/README.md) for configuration and options.
+See [src/OwnUpSrv/README.md](src/OwnUpSrv/README.md) for configuration and options.
 
 ### Testing a local AppUp.dll
 
@@ -190,5 +190,5 @@ It can also be triggered manually from the Actions tab (input `version: 1.0.3`).
 - For `src/AppUp.Sample.V3`: the `AppUp` core package and all provider packages (`AppUp.GitHub`,
   `AppUp.GitLab`, `AppUp.Bitbucket`, `AppUp.GitVerse`, `AppUp.Gitee`) `3.0.0`.
 - For `src/AppUp.Sample.LocalDll`: local Release builds of `AppUp.dll` and `AppUp.GitHub.dll`.
-- For `src/OwenUpSrv`: a sibling `AppUp` repository checkout containing `src/AppUp.OwnHub` and
+- For `src/OwnUpSrv`: a sibling `AppUp` repository checkout containing `src/AppUp.OwnHub` and
   `src/AppUp.OwnHubMiddleware` (override the path with `-p:AppUpRoot=<path>`).

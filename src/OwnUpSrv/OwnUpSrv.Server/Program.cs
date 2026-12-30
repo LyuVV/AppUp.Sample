@@ -1,5 +1,5 @@
 using AppUp.OwnHubMiddleware;
-using OwenUpSrv.Server;
+using OwnUpSrv.Server;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -10,7 +10,7 @@ var app = builder.Build();
 app.UseAppUpOwnHubMiddleware();
 
 app.MapGet("/", () => Results.Text(
-    "OwenUpSrv OwnHub server is running. API endpoints are under /appup/api (GET /versions, GET /latest).",
+    "OwnUpSrv OwnHub server is running. API endpoints are under /appup/api (GET /versions, GET /latest).",
     "text/plain"));
 
 await app.StartAsync();

@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.Hosting.Server;
 using Microsoft.AspNetCore.Hosting.Server.Features;
 using Microsoft.Extensions.Options;
 
-namespace OwenUpSrv.Server;
+namespace OwnUpSrv.Server;
 
 internal static class SampleReleaseSeeder
 {

@@ -5,8 +5,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <LangVersion>latest</LangVersion>
-    <RootNamespace>OwenUpSrv.Server</RootNamespace>
-    <AssemblyName>OwenUpSrv.Server</AssemblyName>
+    <RootNamespace>OwnUpSrv.Server</RootNamespace>
+    <AssemblyName>OwnUpSrv.Server</AssemblyName>
     <AppUpRoot Condition="'$(AppUpRoot)' == ''">$(MSBuildThisFileDirectory)..\..\..\..\AppUp</AppUpRoot>
   </PropertyGroup>
 
