@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>OwenUpSrv.Client</RootNamespace>
+    <AssemblyName>OwenUpSrv.Client</AssemblyName>
+    <AppUpRoot Condition="'$(AppUpRoot)' == ''">$(MSBuildThisFileDirectory)..\..\..\..\AppUp</AppUpRoot>
+  </PropertyGroup>
+
+  <Target Name="ValidateAppUpOwnHubProject" BeforeTargets="ResolveProjectReferences" Condition="!Exists('$(AppUpRoot)\src\AppUp.OwnHub\AppUp.OwnHub.csproj')">
+    <Error Text="AppUp.OwnHub.csproj was not found under '$(AppUpRoot)'. Clone the AppUp repository next to AppUp.Sample or pass -p:AppUpRoot=&lt;path-to-AppUp-repo&gt;." />
+  </Target>
+
+  <ItemGroup>
+    <ProjectReference Include="$(AppUpRoot)\src\AppUp.OwnHub\AppUp.OwnHub.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="System.CommandLine" Version="2.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="8.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Console" Version="8.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="appsettings.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+</Project>
